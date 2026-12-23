@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage{xcolor}
 \definecolor{ink}{RGB}{22,66,104}
-\usepackage[colorlinks=true,allcolors=ink,pdftitle={Counting weakly Gamma-free matrices by reversing the column automaton},pdfauthor={}]{hyperref}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={Counting weakly Gamma-free matrices by reversing the column automaton},pdfauthor={Ziyun Jing},pdfsubject={Research note, version 1.0.0}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -17,9 +17,11 @@
 \raggedbottom
 \begin{document}
 \begin{center}
-{\footnotesize\sffamily\color{ink} RESEARCH NOTE \quad / \quad DRAFT FOR REVIEW \quad / \quad 23 DECEMBER 2026}\par
-\vspace{9pt}
+{\footnotesize\sffamily\color{ink} RESEARCH NOTE \quad / \quad PREPRINT v1.0.0 \quad / \quad 23 DECEMBER 2026}\par
+\vspace{7pt}
 {\LARGE\bfseries Counting weakly $\Gamma$-free matrices\\[3pt] by reversing the column automaton}\par
+\vspace{7pt}
+{\large Ziyun Jing}\quad{\small\itshape Independent Researcher}\par
 \end{center}
 \begin{abstract}
 We count ordered binary matrices avoiding the submatrix with rows
@@ -313,11 +315,19 @@ modular outputs and includes zero-sized matrices. The repository command
 declarations in a fresh kernel environment and performs the cross-checks.
 This note makes no claim of priority or optimality.
 
-\paragraph{Use of generative AI.}
-OpenAI ChatGPT and Codex were used extensively for mathematical exploration,
-developing proofs, drafting this note, writing the Lean formalization and
-test programs, and checking references. This review draft has not undergone
-independent human verification.
+\paragraph{Author contribution and use of AI.}
+Ziyun Jing posed the initial parent-pointer counting problem, set the
+computational goals and directed the search for related open questions.
+OpenAI ChatGPT and Codex contributed substantially to the mathematical
+exploration, proof discovery, Lean formalization, implementation, testing,
+drafting and reference checks. This preprint awaits independent human review.
+
+\smallskip
+\noindent\small
+\href{https://github.com/coldbean-s/gamma-free-matrices/releases/tag/v1.0.0}{Version 1.0.0 with proofs and code}
+\quad$\cdot$\quad
+\href{https://creativecommons.org/licenses/by/4.0/}{Paper licensed under CC BY 4.0}
+\normalsize
 
 \begin{thebibliography}{9}\small
 \bibitem{knuth} D.~E. Knuth.
