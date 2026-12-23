@@ -1,0 +1,85 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+✔ [2/11] Built GammaFree.Transfer
+✔ [3/11] Built GammaFree.Reverse
+✔ [4/11] Built GammaFree.Parity
+✔ [5/11] Built GammaFree.Concrete
+✔ [6/11] Built GammaFree.Compression
+✔ [7/11] Built GammaFree.Rank
+✔ [8/11] Built GammaFree.Strict
+✔ [9/11] Built GammaFree.Growth
+✔ [10/11] Built GammaFree
+Build completed successfully.
+GammaParity.valid_iff {m : Nat} (t : Mat m) :
+  Valid t ↔ ¬∃ p q hp hq i j, p < q ∧ i < j ∧ t[p] i = true ∧ t[p] j = true ∧ t[q] i = true ∧ t[q] j = false
+GammaParity.mem_matrices {m : Nat} (n : Nat) (t : Mat m) : t ∈ matrices m n ↔ List.length t = n ∧ Valid t
+GammaParity.matrices_unique (m n : Nat) : (matrices m n).Nodup
+GammaParity.count_step (m n : Nat) : GammaParity.count m (n + 2) % 2 = (m + 1) * GammaParity.count m n % 2
+GammaParity.parity {m n : Nat} (hm : 0 < m) (hn : 0 < n) :
+  GammaParity.count m n % 2 = if m % 2 = 0 ∧ n % 2 = 0 then 1 else 0
+GammaParity.diagonal (m : Nat) : GammaParity.count m m % 2 = if m % 2 = 0 then 1 else 0
+GammaFree.Reverse.gamma_free_iff {m : Nat} (cs : List (Column m)) : Accepts (initial m) cs ↔ List.Pairwise Compatible cs
+GammaFree.Reverse.reverse_iff {m : Nat} {f g : Forest m} {c : Column m} (hg : Increasing g) :
+  Increasing f ∧ GammaFree.Reverse.Legal f c ∧ GammaFree.Reverse.read f c = g ↔ Chain g c ∧ Choices f g c
+GammaFree.Reverse.expand_iff {m : Nat} {f g : Forest m} (hg : Increasing g) (s : Option (Fin m)) :
+  f ∈ expand m g s ↔ Increasing f ∧ GammaFree.Reverse.Legal f (column g s) ∧ GammaFree.Reverse.read f (column g s) = g
+GammaFree.Reverse.expand_nodup {m : Nat} {g : Forest m} (hg : Increasing g) (n : Nat) {s : Option (Fin m)}
+  (fuel : Enough n s) : (expand n g s).Nodup
+GammaFree.Concrete.loops (m : Nat) : GammaFree.Transfer.ConstantLoops edges (m + 1)
+GammaFree.Concrete.count_bounded (m n : Nat) :
+  GammaParity.count m n =
+    (List.map (fun k => GammaFree.Transfer.choose n k * (m + 1) ^ (n - k) * q m k)
+        (List.range (GammaFree.Transfer.choose m 2 + 1))).sum
+GammaFree.Concrete.q_support (m k : Nat) : 0 < q m k ↔ k ≤ GammaFree.Transfer.choose m 2
+GammaFree.Concrete.q_profile (m k : Nat) (hm : 0 < m) :
+  q m k % 2 = if k = 0 then 1 else if k = 1 then (m + 1) % 2 else 0
+GammaFree.Compression.rep_eq_iff {m : Nat} (f g : Forest m) : representative f = representative g ↔ Iso f g
+GammaFree.Compression.marked_rename {m : Nat} (e : Renaming m) (k t : Nat) (g : Forest m) (s : Option (Fin m)) :
+  localSum (x k) t (e.act g) (Option.map e.toRow s) = localSum (x k) t g s
+GammaFree.Compression.x_step {m : Nat} (k : Nat) (g : Forest m) :
+  x (k + 1) g = (GammaFree.Transfer.sumOn (List.finRange m) fun v => localSum (x k) m g (some v)) - m * x k g
+GammaFree.Compression.q_reverse (m k : Nat) : q m k = GammaFree.Transfer.sumOn (allStates m) (x k)
+GammaFree.Compression.weights_nd (norm : Normalizer) (n : Nat) : (List.map Prod.fst (weights norm n)).Nodup
+GammaFree.Compression.weights_sum (norm : Normalizer) (hn : ∀ (n : Nat) (g : Forest n), Iso g (norm n g)) (n : Nat)
+  (w : Forest n → Nat) (hw : Invariant w) : evalWeights (weights norm n) w = GammaFree.Transfer.sumOn (allStates n) w
+GammaFree.Compression.coefficients (norm : Normalizer) (hn : ∀ (n : Nat) (g : Forest n), Iso g (norm n g)) (m k : Nat) :
+  q m k = evalWeights (weights norm m) (x k)
+GammaFree.Compression.count_by_growth (m n : Nat) :
+  GammaParity.count m n =
+    GammaFree.Transfer.transform (m + 1) n fun k => evalWeights (weights (fun x => representative) m) (x k)
+'GammaParity.valid_iff' depends on axioms: [propext, Quot.sound]
+'GammaParity.mem_matrices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaParity.matrices_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaParity.count_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaParity.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaParity.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Reverse.gamma_free_iff' depends on axioms: [propext, Quot.sound]
+'GammaFree.Reverse.reverse_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Reverse.expand_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Reverse.expand_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Concrete.loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Concrete.count_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Concrete.q_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Concrete.q_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Compression.rep_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Compression.marked_rename' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Compression.x_step' depends on axioms: [propext, Quot.sound]
+'GammaFree.Compression.q_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Compression.weights_nd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Compression.weights_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Compression.coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GammaFree.Compression.count_by_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Module: GammaFree.Parity
+Module: GammaFree.Transfer
+Module: GammaFree.Reverse
+Module: GammaFree.Concrete
+Module: GammaFree.Rank
+Module: GammaFree.Compression
+Module: GammaFree.Strict
+Module: GammaFree.Growth
+Module: GammaFree
+Excluded unsafe/partial runtime declarations: 297
+Axiom dependencies: #[propext, Quot.sound, Classical.choice]
+OK: kernel replay checked 708 constants (517 theorem declarations) across 9 modules.
+Passed 39 brute-force shapes, including empty dimensions.
+Labelled forward counts checked for 0 <= m <= 7.
+Passed 284 C++ runs across exact, MOD998, and both COEFFICIENTS builds.

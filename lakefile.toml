@@ -1,0 +1,7 @@
+name = "GammaFree"
+version = "0.1.0"
+defaultTargets = ["GammaFree"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "GammaFree"
