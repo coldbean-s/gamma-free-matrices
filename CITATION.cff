@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint if you use these results, proofs or programs."
+type: software
+title: "Counting weakly Γ-free matrices by reversing the column automaton"
+authors:
+  - family-names: Jing
+    given-names: Ziyun
+    affiliation: Independent Researcher
+version: "1.0.0"
+date-released: 2026-12-23
+repository-code: "https://github.com/coldbean-s/gamma-free-matrices"
+license: Apache-2.0
+preferred-citation:
+  type: report
+  title: "Counting weakly Γ-free matrices by reversing the column automaton"
+  authors:
+    - family-names: Jing
+      given-names: Ziyun
+      affiliation: Independent Researcher
+  year: 2026
+  version: "1.0.0"
+  license: CC-BY-4.0
+  url: "https://github.com/coldbean-s/gamma-free-matrices/releases/tag/v1.0.0"

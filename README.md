@@ -1,10 +1,12 @@
 # Counting weakly Γ-free matrices by reversing the column automaton
 
-Project initiated and directed by **Ziyun Jing** · Independent Researcher
+**Ziyun Jing** · Independent Researcher
+
+[Version 1.0.0](https://github.com/coldbean-s/gamma-free-matrices/releases/tag/v1.0.0) · 23 December 2026 · Preprint · [Citation](CITATION.cff)
 
 [Research note (PDF)](paper/GammaFree.pdf) · [TeX source](paper/GammaFree.tex) · [Verification transcript](verification.log) · [Project statement](#project-statement) · [Licenses](LICENSING.md)
 
-This review draft concerns Problem 6 of §19 of Donald Knuth's [Parades and Poly-Bernoulli Bijections](https://www-cs-faculty.stanford.edu/~knuth/papers/poly-Bernoulli.pdf). It also answers the parity question at the end of [Ho Boon Suan's MathOverflow post](https://mathoverflow.net/q/468136). Kitaev, Mansour and Vella gave an [earlier automaton for fixed-height pattern avoidance](https://cs.uwaterloo.ca/journals/JIS/VOL8/Mansour/jiskmv3.pdf). [Daniel Weber](https://mathoverflow.net/a/468150) gave a parent-pointer formulation and proved the polynomial form. No priority or optimality claim is made.
+This preprint concerns Problem 6 of §19 of Donald Knuth's [Parades and Poly-Bernoulli Bijections](https://www-cs-faculty.stanford.edu/~knuth/papers/poly-Bernoulli.pdf). It also answers the parity question at the end of [Ho Boon Suan's MathOverflow post](https://mathoverflow.net/q/468136). Kitaev, Mansour and Vella gave an [earlier automaton for fixed-height pattern avoidance](https://cs.uwaterloo.ca/journals/JIS/VOL8/Mansour/jiskmv3.pdf). [Daniel Weber](https://mathoverflow.net/a/468150) gave a parent-pointer formulation and proved the polynomial form. No priority or optimality claim is made.
 
 Let $G_{m,n}$ count binary matrices with no ordered two-row, two-column submatrix whose first row is $(1,1)$ and whose second row is $(1,0)$. The two rows and two columns may be nonconsecutive. An all-ones square is allowed.
 
@@ -71,7 +73,11 @@ Ziyun Jing posed the original problem of counting sequences of parent-pointer ju
 
 **Competitive programming background.** In the 2025 season, Jing won silver at an ICPC Asia Regional Contest, qualified for the ICPC Asia East Continent Final (EC-Final), and won silver at the China Collegiate Programming Contest (CCPC) Final.
 
-**AI assistance and review.** OpenAI ChatGPT and Codex were used extensively for mathematical exploration, proof discovery, Lean formalization, implementation, testing, drafting and reference checking. The research note is a draft with no assigned author byline. Independent human review is pending.
+**AI assistance and review.** OpenAI ChatGPT and Codex were used extensively for mathematical exploration, proof discovery, Lean formalization, implementation, testing, drafting and reference checking. The preprint has not been peer reviewed. Independent human verification is pending.
+
+## Citation
+
+Jing, Ziyun (2026). *Counting weakly Γ-free matrices by reversing the column automaton*. Version 1.0.0. [Preprint, Lean proofs and source code](https://github.com/coldbean-s/gamma-free-matrices/releases/tag/v1.0.0).
 
 ## Licensing
 
