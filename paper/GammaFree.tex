@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=24mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{22,66,104}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={Counting weakly Gamma-free matrices by reversing the column automaton},pdfauthor={}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\anc}{\operatorname{Anc}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rootv}{\infty}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\Star}{\mathcal S}
+\newcommand{\ot}{\alpha}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\footnotesize\sffamily\color{ink} RESEARCH NOTE \quad / \quad DRAFT FOR REVIEW \quad / \quad 23 DECEMBER 2026}\par
+\vspace{9pt}
+{\LARGE\bfseries Counting weakly $\Gamma$-free matrices\\[3pt] by reversing the column automaton}\par
+\end{center}
+\begin{abstract}
+We count ordered binary matrices avoiding the submatrix with rows
+$(1,1)$ and $(1,0)$. Reversing a column transition makes the recurrence
+invariant under rooted forest isomorphisms. A marked vertex lets us sum
+over the possible previous states one parent choice at a time. This gives
+a method to compute the fixed-height counting polynomial using
+$T_{m+1}\,\mathrm{poly}(m)$ bit operations, where $T_s$ counts unlabelled
+rooted trees on $s$ vertices. An independent involution proves that the
+count for positive dimensions is odd exactly when both dimensions are even.
+Lean 4 proofs cover the counting identities and the involution.
+\end{abstract}
+
+\section{The counting problem}
+Write $G_{m,n}$ for the number of $m$ by $n$ binary matrices such that
+no rows $i<j$ and columns $u<v$ give the submatrix
+$\Gamma=\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$.
+Indices may be nonconsecutive. The all-ones square is allowed.
+Transposition preserves this condition, so computation may use the shorter
+dimension as $m$. If either dimension is zero there is one matrix.
+
+Knuth asks for a good counting method in Problem~6 of \S19 of~\cite{knuth}.
+Kitaev, Mansour and Vella~\cite{kmv} give a finite automaton for fixed-height
+pattern avoidance. Their Corollary~11 treats the bit complement of $\Gamma$.
+Ho Boon Suan~\cite{ho} describes numerical evidence for a polynomial factor
+in the generating function and asks about the parity of $G_{m,m}$.
+Weber~\cite{weber} gives a parent-pointer automaton and proves the
+polynomial form. A related evolving-forest representation occurs in work
+on entry queries by Chakraborty and Jo~\cite{cj}.
+
+Put $N=\binom m2$. Let $q_{m,k}$ count length-$k$ accepted words
+in Weber's automaton with only state-changing steps. We use
+\begin{equation}\label{eq:main}
+ G_{m,n}=\sum_{k=0}^{\min(n,N)}\binom nk(m+1)^{n-k}q_{m,k},
+ \qquad p_m(z)=\sum_{k=0}^{N}q_{m,k}\frac{z^k}{k!}.
+\end{equation}
+Equivalently $\sum_{n\ge0}G_{m,n}z^n/n!=e^{(m+1)z}p_m(z)$ as formal
+power series. Our algorithm computes the integer derivatives $p_m^{(k)}(0)$.
+
+\begin{theorem}\label{th:alg}
+The entire list $q_{m,0},\ldots,q_{m,N}$ can be computed in
+$T_{m+1}\,\mathrm{poly}(m)$ time and space, where $T_s$ is the number of
+unlabelled rooted trees on $s$ vertices. The bound is single exponential
+in $m$.
+\end{theorem}
+The key is to count words ending at one specified forest. In reverse,
+every nonempty last column is already a path, whose order can be read
+without the row labels.
+
+For comparison, the original array has $\prod_{i=1}^m(m+1-i)=m!$
+possible labelled states. The following counts describe table dimensions
+before any pruning. The last column allows one mark per real vertex.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$m$ & Labelled states & Shapes $T_{m+1}$ & Slots $mT_{m+1}$\\
+\midrule
+5  & 120 & 20 & 100\\
+10 & 3\,628\,800 & 1\,842 & 18\,420\\
+15 & 1\,307\,674\,368\,000 & 235\,381 & 3\,530\,715\\
+\bottomrule
+\end{tabular}
+\end{center}
+\newpage
+\section{Columns and increasing forests}
+Identify a column with its support. An earlier support $A$ and a later
+support $B$ are compatible precisely when
+\begin{equation}\label{eq:legal}
+ i\in A\cap B,\quad j\in A,\quad i<j \quad\Longrightarrow\quad j\in B .
+\end{equation}
+Give each $i\in[m]$ a parent $f(i)>i$, allowing the virtual root
+$\rootv=m+1$. The initial forest $\Star$ has every parent equal to $\rootv$.
+To read $C$, require that $i\in C$ implies $f(i)\in C\cup\{\rootv\}$.
+Replace the parent of every $i\in C$ by the next larger element in $C$,
+or by $\rootv$ at its maximum. Other pointers stay fixed.
+
+For a valid prefix, closure under the current parents is equivalent to
+compatibility with every column of that prefix. This holds initially.
+After a legal step, closure under the new chain expresses~\eqref{eq:legal}
+for the new column. Every old edge on that chain now leads to an ancestor,
+since the old parent was selected or was the root. Thus closure implies
+all old constraints. Conversely, old closure and compatibility with the new
+column give closure under every updated edge. This proves the invariant.
+
+A loop is the empty column or a whole path from one row up to, but excluding,
+the virtual root. Thus there are $m+1$ loop letters per state.
+For the numerical rank $\rank(f)=\sum_{i=1}^m(f(i)-i-1)$, each strict step
+decreases the rank since no parent increases. The initial rank is $N$.
+While the rank is positive, take the largest $i$ with $f(i)>i+1$ and read
+$\{i\}\cup\{f(i)-1,f(i),\ldots,m\}$. All rows larger than $i$ already have
+the smallest possible parent, so only $f(i)$ decreases, by one.
+Every length $0\le k\le N$ is therefore attainable. Choosing the positions
+of strict steps and filling the others with loops proves~\eqref{eq:main}.
+
+\section{Summation along a marked path}
+Fix the forest $F$ after a step. We write $f_F(v)$ for the parent of $v$
+and $\anc_F(v)$ for all strict ancestors including $\rootv$.
+
+\begin{lemma}\label{lem:reverse}
+For each nonempty last column the selected rows form a path in $F$
+starting at a unique vertex $v$. To recover the old forest, independently
+choose for each row $u$ on this path an old parent from $\anc_F(u)$.
+Keep all pointers off the path. Each such choice works exactly once
+for this last column.
+\end{lemma}
+\begin{proof}
+The update makes the selected rows a path. An old parent on the path
+must be larger and selected, or the root, by legality. These are exactly
+the strict ancestors. Conversely, the indicated choices give increasing
+pointers and a closed column. Reading it recreates $F$. Different choices
+give different old pointer maps.
+\end{proof}
+
+Let $x_k(F)$ count strict words ending at the specified labelled state $F$,
+with $x_0(F)=[F=\Star]$. For $k\ge1$, define $R_k(F,v)$ as the sum of
+$x_{k-1}$ over old states for the path starting at $v$, including the
+unchanged possibility. Writing $F[v\to b]$ for one reassignment, we get
+\begin{align}
+ R_k(F,\rootv)&=x_{k-1}(F),\nonumber\\
+ R_k(F,v)&=\sum_{b\in\anc_F(v)}R_k(F[v\to b],f_F(v)), \label{eq:R}\\
+ x_k(F)&=\sum_{v=1}^m R_k(F,v)-m x_{k-1}(F).\label{eq:x}
+\end{align}
+The mark moves to the \emph{old value of the pointer in the argument}
+$F$, regardless of $b$. This vertex and its ancestors are unaffected
+by the reassignment. The depth of the mark drops by one, so a table
+ordered by increasing depth suffices. Equation~\eqref{eq:x} omits the
+empty column and removes one unchanged choice for each nonempty path.
+
+\newpage
+\subsection*{Why forgetting the row labels works}
+The recurrences use only parent pointers and the root. A renaming of
+vertices maps each ancestor choice to exactly one choice and transports
+the marked vertex. Induction on $k$ and then on the depth of the mark
+proves invariance of $x_k$ under rooted isomorphism and of $R_k$ under
+marked rooted isomorphism. This reasoning also defines the same values
+on arbitrarily numbered copies of an increasing forest. The admissible
+column order in the forward problem still depends on the row labels.
+
+For a shape $S$, denote by $w(S)$ its number of distinct increasing
+parent arrays and take $F_S$ to be one representative. Then
+\begin{equation}\label{eq:weight}
+ q_{m,k}=\sum_S w(S)x_k(F_S).
+\end{equation}
+To compute $w$, start with the virtual root of weight one and insert the
+rows in decreasing order. For each current shape, attach the next leaf
+to each vertex, including the root, adding the weight of the current shape
+to the resulting shape each time. Every labelled array arises once since
+the smallest row must be a leaf and its removal recovers the previous
+array and the attachment vertex. The multiset of resulting shapes is
+independent of the chosen copy. In particular, isomorphic attachments
+must be counted with multiplicity.
+
+For instance, after two rows, the shape with both rows attached to the
+root has weight one. Attaching the third row to either of these two
+vertices gives the same shape, so that shape gains two from this predecessor.
+It gains one more by attaching to the root of the two-row chain. At three
+rows the four weights are $1,3,1,1$, summing to $3!$.
+
+\begin{proof}[Proof of Theorem~\ref{th:alg}]
+Adjoining the virtual root yields an unlabelled rooted tree on $m+1$
+vertices. Every such tree can be labelled with increasing pointers by
+numbering descendants before parents. Encode a rooted tree by recursively
+sorting the bracket strings of all child subtrees and enclosing their
+concatenation in brackets. Matching brackets recovers the multiset of
+child codes, so equality of these codes is equivalent to isomorphism by
+induction. A marked node can be carried to its position in the chosen
+copy, or distinguished in the code. Either construction costs polynomial
+time per operation. A balanced dictionary has polynomial lookup cost
+since $\log T_{m+1}=O(m)$, already by the length of a bracket code.
+
+Each stage of growth uses at most $T_{m+1}$ shapes, as a new top root
+gives an injection to the next size. For each of $N$ layers there are at
+most $mT_{m+1}$ marked states, with at most $m$ choices per state in
+\eqref{eq:R}. Computing the weighted sums adds only polynomial overhead.
+Weights are at most $m!$, strict counts at most $2^{mk}$, and each
+marked sum is bounded by $(m+1)^m 2^{m(k-1)}$ by Lemma~\ref{lem:reverse}.
+Thus all intermediate integer lengths in this computation are polynomial
+in $m$. Otter's estimate~\cite{otter} gives
+$T_s\sim c\,\ot^s s^{-3/2}$ with $\ot=2.955765\ldots$.
+This proves the claim. Evaluating~\eqref{eq:main} for a given $n$
+additionally incurs arithmetic costs depending on $n$ and the output size.
+\end{proof}
+
+
+\paragraph{Implementation detail.}
+The supplied solver skips a shape when $k$ exceeds the number of
+strict ancestor pairs of real vertices in it. A legal step preserves
+all old ancestor pairs. If a parent changes, the new parent lies
+strictly between the row and its former parent in row order and hence
+was not an ancestor. Thus every strict step creates at least one new
+pair. This pruning is optional.
+
+\newpage
+\section{An involution on the first two columns}
+\begin{theorem}\label{th:parity}
+For $m,n\ge1$ the integer $G_{m,n}$ is odd if and only if both $m$ and
+$n$ are even.
+\end{theorem}
+\begin{proof}
+Fix a valid suffix of columns. Let $(A,B)$ be a legal prefix of two
+columns compatible with that suffix. Define
+\[
+ E=\{j\in B:\ \text{some } i\in A\cap B\text{ satisfies }i<j\}.
+\]
+If $E$ is empty, swap $A$ and $B$. Compatibility in the reversed order
+holds by the definition of $E$. The corresponding set after swapping is
+empty by~\eqref{eq:legal}, so another swap restores the input. All
+constraints on the suffix are preserved.
+
+Otherwise let $h=\min(A\cap B)$. Then $E$ consists of the elements of
+$B$ strictly below row $h$ in the matrix. Toggle membership in $A$ of
+a row $j$ chosen solely from $E$, for example its minimum. Row $h$ and
+the set $E$ are unchanged. Removing $j$ only weakens the requirements.
+When adding $j$, every later row of $A$ belongs to $B$ by compatibility
+at $h$, so the two prefix columns remain legal. For a suffix column $D$,
+a newly required implication has one endpoint at $j$. If $D$ contains
+$j$, it contains every larger row of $A$ by compatibility with $B$.
+If $D$ contains a row $i\in A$ with $i<j$, then either $i<h$ and $D$
+must contain $h$, or $i\ge h$ and $i\in B$. In both cases compatibility
+with $B$ forces $j\in D$. This proves that the toggle is a valid involution.
+
+The fixed prefixes are the equal pairs of empty columns or of singleton
+columns. Each permits the entire prescribed suffix. Consequently
+\[
+ G_{m,n+2}\equiv(m+1)G_{m,n}\pmod 2 .
+\]
+Now use $G_{m,0}=1$ and $G_{m,1}=2^m$.
+\end{proof}
+
+\begin{corollary}
+For $m\ge1$, $q_{m,k}$ is even for every $k\ge 2$.
+\end{corollary}
+\begin{proof}
+Modulo two the unitriangular transform~\eqref{eq:main} determines all
+coefficients in order. Set $q_{m,0}=1$, $q_{m,1}\equiv m+1$ and all higher
+terms to zero modulo two. The resulting value for $n>0$ is
+$(1+n)(m+1)^n$ modulo two, as required by Theorem~\ref{th:parity}.
+\end{proof}
+
+\paragraph{Example.}
+Take $A=\{1,3,5\}$ and $B=\{2,3,4,5\}$. Then $h=3$ and $E=\{4,5\}$.
+Toggling row $4$ changes $A$ to $\{1,3,4,5\}$. A suffix column
+containing $1$ must already contain $3$ by the old $A$, hence $4$ and
+$5$ by $B$. A suffix column containing $4$ is required by $B$ to contain
+$5$. Thus the inserted entry changes no suffix constraint. For every
+fixed legal suffix on five rows the unpaired prefixes are the empty
+pair and the five identical singleton pairs.
+
+At height four the strict counts are $1,11,54,128,142,76,16$. For four columns, only the first five terms contribute, giving
+\[
+ G_{4,4}=5^4+4\cdot 5^3\cdot11+6\cdot 5^2\cdot54+
+        4\cdot5\cdot128+142=16927 .
+\]
+\newpage
+\section{Verification and scope}
+The accompanying Lean~4.19.0 project uses the standard library.
+The matrix count is defined by a duplicate-free enumeration, related
+to the explicit forbidden submatrix by \code{GammaParity.valid\_iff}.
+The proofs for the coefficient formula use natural numbers. In particular
+\code{GammaFree.Compression.count\_by\_growth} relates this enumeration to
+the reverse recurrence with incremental shape weights.
+Table~\ref{tab:guide} lists entry points in the proof files.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File stem & Selected declarations\\
+\midrule
+\code{Parity} & \code{partner\_properties}, \code{count\_step}, \code{parity}\\
+\code{Reverse} & \code{gamma\_free\_iff}, \code{reverse\_iff}, \code{expand\_nodup}\\
+\code{Transfer} & \code{transform\_unique}, \code{walks\_eq\_transform}\\
+\code{Concrete} and \code{Rank} & \code{loops}, \code{count\_bounded}, \code{q\_support}, \code{q\_profile}\\
+\code{Compression} & \code{rep\_eq\_iff}, \code{localSum\_eq}, \code{by\_shape}\\
+\code{Strict} & \code{marked\_rename}, \code{x\_step}, \code{q\_reverse}\\
+\code{Growth} & \code{weights\_sum}, \code{coefficients}, \code{count\_by\_growth}\\
+\bottomrule
+\end{tabular}
+\caption{The files are in the \code{GammaFree} directory.}\label{tab:guide}
+\end{table}
+
+The choice of an abstract representative is noncomputable in Lean.
+The weights theorem also accepts any normalizer that returns a renamed
+copy of each input. The running-time analysis, bracket encoding, machine
+arithmetic, and the concrete C++ implementation are outside the kernel
+proof. A separate test script compares the implementation to brute force
+and a labelled forward computation. It checks both exact integer and
+modular outputs and includes zero-sized matrices. The repository command
+\code{bash scripts/check.sh --with-cpp} runs the proofs, replays logical
+declarations in a fresh kernel environment and performs the cross-checks.
+This note makes no claim of priority or optimality.
+
+\paragraph{Use of generative AI.}
+OpenAI ChatGPT and Codex were used extensively for mathematical exploration,
+developing proofs, drafting this note, writing the Lean formalization and
+test programs, and checking references. This review draft has not undergone
+independent human verification.
+
+\begin{thebibliography}{9}\small
+\bibitem{knuth} D.~E. Knuth.
+\href{https://www-cs-faculty.stanford.edu/~knuth/papers/poly-Bernoulli.pdf}
+{Parades and Poly-Bernoulli Bijections}.
+Revision of 25 August 2024, \S19, Problem~6, and postscript.
+\bibitem{kmv} S.~Kitaev, T.~Mansour and A.~Vella.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL8/Mansour/jiskmv3.pdf}
+{Pattern avoidance in matrices}. \emph{J. Integer Seq.} \textbf{8}
+(2005), Article 05.2.2, Theorem~3.1 and Corollary~11.
+\bibitem{ho} Ho Boon Suan. Counting $m\times n$ $\Gamma$-free
+$(0,1)$-matrices. \href{https://mathoverflow.net/q/468136}
+{MathOverflow question 468136}, 2024.
+\bibitem{weber} D.~Weber.
+\href{https://mathoverflow.net/a/468150}{Answer 468150 to MathOverflow
+question 468136}, 1 April 2024.
+\bibitem{cj} S.~Chakraborty and S.~Jo.
+Optimal labeling schemes for $\Gamma$-free matrices.
+\href{https://arxiv.org/abs/2610.29184}{arXiv:2610.29184}, 2026.
+\bibitem{otter} R.~Otter. The number of trees.
+\emph{Ann. of Math.} (2) \textbf{49} (1948), 583--599.
+\end{thebibliography}
+\end{document}
