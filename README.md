@@ -1,6 +1,8 @@
 # Counting weakly Γ-free matrices by reversing the column automaton
 
-[Research note (PDF)](paper/GammaFree.pdf) · [TeX source](paper/GammaFree.tex) · [Verification transcript](verification.log) · [Licenses](LICENSING.md)
+Project initiated and directed by **Ziyun Jing** · Independent Researcher
+
+[Research note (PDF)](paper/GammaFree.pdf) · [TeX source](paper/GammaFree.tex) · [Verification transcript](verification.log) · [Project statement](#project-statement) · [Licenses](LICENSING.md)
 
 This review draft concerns Problem 6 of §19 of Donald Knuth's [Parades and Poly-Bernoulli Bijections](https://www-cs-faculty.stanford.edu/~knuth/papers/poly-Bernoulli.pdf). It also answers the parity question at the end of [Ho Boon Suan's MathOverflow post](https://mathoverflow.net/q/468136). Kitaev, Mansour and Vella gave an [earlier automaton for fixed-height pattern avoidance](https://cs.uwaterloo.ca/journals/JIS/VOL8/Mansour/jiskmv3.pdf). [Daniel Weber](https://mathoverflow.net/a/468150) gave a parent-pointer formulation and proved the polynomial form. No priority or optimality claim is made.
 
@@ -63,8 +65,14 @@ echo 8 9 | ./gm
 
 The solver accepts two nonnegative integers in signed 64-bit range. It transposes first to use the shorter side as the height, which must be at most 15. Very long exact outputs can exceed available memory. Passing `-DCOEFFICIENTS` disables transposition and prints each index and strict count before the total. The first dimension is then the height. The modular build uses 998244353.
 
-## Authorship and reuse
+## Project statement
 
-The paper is a review draft with no assigned byline. Generative AI tools (OpenAI ChatGPT and Codex) were used extensively for mathematical exploration, proof development, implementation, formalization, writing, and reference checking. Independent human review is pending.
+Ziyun Jing posed the original problem of counting sequences of parent-pointer jumps, set the computational goals, and directed the search for connections to open problems in combinatorics. Jing also requested a formal verification of the matrix counting results in Lean.
+
+**Competitive programming background.** In the 2025 season, Jing won silver at an ICPC Asia Regional Contest, qualified for the ICPC Asia East Continent Final (EC-Final), and won silver at the China Collegiate Programming Contest (CCPC) Final.
+
+**AI assistance and review.** OpenAI ChatGPT and Codex were used extensively for mathematical exploration, proof discovery, Lean formalization, implementation, testing, drafting and reference checking. The research note is a draft with no assigned author byline. Independent human review is pending.
+
+## Licensing
 
 The paper is licensed under [CC BY 4.0](paper/LICENSE). The software and project documentation are licensed under [Apache-2.0](LICENSE). See [license scope](LICENSING.md).
