@@ -2,7 +2,7 @@
 
 **Ziyun Jing** · Independent Researcher
 
-[Version 1.0.0](https://github.com/coldbean-s/gamma-free-matrices/releases/tag/v1.0.0) · 23 December 2026 · Preprint · [Citation](CITATION.cff)
+[Version 1.0.0](https://github.com/coldbean-s/gamma-free-matrices/releases/tag/v1.0.0) · 23 December 2026 · Preprint · [DOI 10.5281/zenodo.25561147](https://doi.org/10.5281/zenodo.25561147) · [Citation](CITATION.cff)
 
 [Research note (PDF)](paper/GammaFree.pdf) · [TeX source](paper/GammaFree.tex) · [Verification transcript](verification.log) · [Project statement](#project-statement) · [Licenses](LICENSING.md)
 
@@ -77,7 +77,7 @@ Ziyun Jing posed the original problem of counting sequences of parent-pointer ju
 
 ## Citation
 
-Jing, Ziyun (2026). *Counting weakly Γ-free matrices by reversing the column automaton*. Version 1.0.0. [Preprint, Lean proofs and source code](https://github.com/coldbean-s/gamma-free-matrices/releases/tag/v1.0.0).
+Jing, Ziyun (2026). *Counting weakly Γ-free matrices by reversing the column automaton* (Version 1.0.0). Zenodo. [https://doi.org/10.5281/zenodo.25561147](https://doi.org/10.5281/zenodo.25561147)
 
 ## Licensing
 

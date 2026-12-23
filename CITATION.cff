@@ -20,4 +20,5 @@ preferred-citation:
   year: 2026
   version: "1.0.0"
   license: CC-BY-4.0
-  url: "https://github.com/coldbean-s/gamma-free-matrices/releases/tag/v1.0.0"
+  doi: "10.5281/zenodo.25561147"
+  url: "https://zenodo.org/records/25561147"
